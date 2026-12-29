@@ -5,18 +5,19 @@ services:
     plan: free
     buildCommand: npm install
     startCommand: npm start
-    healthCheckPath: /
+    healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
-      - key: SESSION_SECRET
-        generateValue: true
       - key: DATABASE_URL
         fromDatabase:
           name: chatroom-db
           property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
 
 databases:
   - name: chatroom-db
     databaseName: chatroom
+    user: chatroom_user
     plan: free
