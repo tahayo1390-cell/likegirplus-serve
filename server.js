@@ -49,8 +49,8 @@ async function initDb() {
   await pool.query('CREATE INDEX IF NOT EXISTS messages_created_at_idx ON messages(created_at DESC)');
 }
 
-function cleanUsername(v) { return String(v || '').trim().replace(/\\s+/g, ''); }
-function validUsername(v) { return /^[\\p{L}\\p{N}_-]{3,24}$/u.test(v); }
+function cleanUsername(v) { return String(v || '').trim().replace(/\s+/g, ''); }
+function validUsername(v) { return /^[\p{L}\p{N}_-]{3,24}$/u.test(v); }
 function validDevice(v) { return typeof v === 'string' && /^[a-zA-Z0-9_-]{16,100}$/.test(v); }
 function requireAuth(req, res, next) { if (!req.session.user) return res.status(401).json({ error: 'ابتدا وارد حساب شو.' }); next(); }
 
@@ -98,7 +98,7 @@ app.get('/api/messages', requireAuth, async (req, res) => {
 });
 
 const online = new Map();
-io.use((socket, next) => sessionMiddleware(socket.request, {}, next));
+io.engine.use(sessionMiddleware);
 io.use((socket, next) => socket.request.session && socket.request.session.user ? next() : next(new Error('ابتدا وارد حساب شو.')));
 io.on('connection', socket => {
   const user = socket.request.session.user;
