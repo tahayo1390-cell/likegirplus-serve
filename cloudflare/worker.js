@@ -130,11 +130,14 @@ export class ChatRoom {
       if(!/^[\p{L}\p{N}_-]{3,24}$/u.test(username)) return this.json({error:"نام کاربری باید ۳ تا ۲۴ حرف یا عدد باشد."},400);
       if(password.length<8 || password.length>72) return this.json({error:"رمز باید حداقل ۸ نویسه باشد."},400);
       if(!/^[a-zA-Z0-9_-]{16,100}$/.test(device)) return this.json({error:"شناسه مرورگر معتبر نیست؛ صفحه را تازه‌سازی کن."},400);
+      const ownerExists=this.ctx.storage.sql.exec("SELECT value FROM settings WHERE key='owner_id'").toArray()[0];
+      const isReservedOwner=this.env && this.env.OWNER_USERNAME && username.toLowerCase()===String(this.env.OWNER_USERNAME).trim().toLowerCase();
+      if(isReservedOwner && !ownerExists && (!this.env.OWNER_SETUP_KEY || String(d.ownerKey||"")!==String(this.env.OWNER_SETUP_KEY))) {
+        return this.json({error:"برای ساخت حساب مالک، کد راه‌اندازی معتبر لازم است."},403);
+      }
       const p=await this.hash(password);
       const user=this.ctx.storage.sql.exec("INSERT INTO users(username,username_key,password_hash,salt,device_id,created_at) VALUES(?,?,?,?,?,?) RETURNING id,username",username,username.toLowerCase(),p.hash,p.salt,device,Date.now()).toArray()[0];
-      const ownerExists=this.ctx.storage.sql.exec("SELECT value FROM settings WHERE key='owner_id'").toArray()[0];
-      if(!ownerExists && this.env && this.env.OWNER_USERNAME && this.env.OWNER_SETUP_KEY &&
-        username.toLowerCase()===String(this.env.OWNER_USERNAME).trim().toLowerCase() &&
+      if(!ownerExists && isReservedOwner && this.env.OWNER_SETUP_KEY &&
         String(d.ownerKey||"")===String(this.env.OWNER_SETUP_KEY)) {
         this.ctx.storage.sql.exec("INSERT OR IGNORE INTO settings(key,value) VALUES('owner_id',?)",String(user.id));
       }
