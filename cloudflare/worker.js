@@ -21,6 +21,7 @@ export class ChatRoom {
     sql.exec("CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, expires_at INTEGER NOT NULL)");
     sql.exec("CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, username TEXT NOT NULL, body TEXT NOT NULL, created_at INTEGER NOT NULL)");
     sql.exec("CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT, message_id INTEGER NOT NULL, reporter_id INTEGER NOT NULL, reason TEXT NOT NULL, created_at INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'open', UNIQUE(message_id, reporter_id))");
+    sql.exec("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
     try { sql.exec("ALTER TABLE users ADD COLUMN blocked INTEGER NOT NULL DEFAULT 0"); } catch {}
   }
   json(data, status=200, headers={}) {
@@ -69,7 +70,8 @@ export class ChatRoom {
     return this.json({error:"یافت نشد."},404);
   }
   isAdmin(user) {
-    return !!(this.env && this.env.OWNER_USERNAME && user && user.username.toLowerCase()===String(this.env.OWNER_USERNAME).trim().toLowerCase());
+    const owner=this.ctx.storage.sql.exec("SELECT value FROM settings WHERE key='owner_id'").toArray()[0];
+    return !!(owner && user && String(owner.value)===String(user.id));
   }
   adminUser(req) {
     const user=this.session(req);
@@ -130,6 +132,12 @@ export class ChatRoom {
       if(!/^[a-zA-Z0-9_-]{16,100}$/.test(device)) return this.json({error:"شناسه مرورگر معتبر نیست؛ صفحه را تازه‌سازی کن."},400);
       const p=await this.hash(password);
       const user=this.ctx.storage.sql.exec("INSERT INTO users(username,username_key,password_hash,salt,device_id,created_at) VALUES(?,?,?,?,?,?) RETURNING id,username",username,username.toLowerCase(),p.hash,p.salt,device,Date.now()).toArray()[0];
+      const ownerExists=this.ctx.storage.sql.exec("SELECT value FROM settings WHERE key='owner_id'").toArray()[0];
+      if(!ownerExists && this.env && this.env.OWNER_USERNAME && this.env.OWNER_SETUP_KEY &&
+        username.toLowerCase()===String(this.env.OWNER_USERNAME).trim().toLowerCase() &&
+        String(d.ownerKey||"")===String(this.env.OWNER_SETUP_KEY)) {
+        this.ctx.storage.sql.exec("INSERT OR IGNORE INTO settings(key,value) VALUES('owner_id',?)",String(user.id));
+      }
       return this.startSession(user);
     } catch(e) {
       if(String(e).includes("UNIQUE")) return this.json({error:"این نام کاربری قبلاً گرفته شده یا این مرورگر قبلاً حساب ساخته است."},409);
