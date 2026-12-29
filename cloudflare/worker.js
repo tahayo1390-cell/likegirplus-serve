@@ -150,8 +150,9 @@ export class ChatRoom {
   async login(req) {
     try {
       const d=await req.json(), username=String(d.username||"").trim().toLowerCase(), password=String(d.password||""), device=String(d.deviceId||"");
-      const u=this.ctx.storage.sql.exec("SELECT id,username,password_hash,salt,device_id FROM users WHERE username_key=?",username).toArray()[0];
+      const u=this.ctx.storage.sql.exec("SELECT id,username,password_hash,salt,device_id,blocked FROM users WHERE username_key=?",username).toArray()[0];
       if(!u) return this.json({error:"نام کاربری یا رمز اشتباه است."},401);
+      if(u.blocked) return this.json({error:"این حساب توسط مالک مسدود شده است."},403);
       if(u.device_id!==device) return this.json({error:"این حساب به مرورگر اولیه متصل است."},403);
       const p=await this.hash(password,u.salt);
       if(p.hash!==u.password_hash) return this.json({error:"نام کاربری یا رمز اشتباه است."},401);
