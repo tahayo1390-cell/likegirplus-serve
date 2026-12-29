@@ -1,20 +1,26 @@
-# ChatRoom — public real-time chat
+# چت‌روم عمومی
 
-## Local run
-1. Install Node.js 20+ and PostgreSQL.
-2. Create a PostgreSQL database.
-3. Set DATABASE_URL and a long random SESSION_SECRET.
-4. Run npm install then npm start.
-5. Open http://localhost:3000.
+وب‌اپ فارسی گفت‌وگوی عمومی با Node.js، Express، Socket.IO و PostgreSQL.
 
-## Deploy on Render
-1. In Render choose New → Blueprint and connect this repository.
-2. Render reads render.yaml and plans a web service plus PostgreSQL database.
-3. Review the resources and apply the plan.
-4. Wait for the service to become Live and open its onrender.com URL.
+## امکانات
+- ثبت‌نام و ورود با نام کاربری و رمز عبور، بدون شماره تلفن
+- هش امن رمزها با bcrypt
+- گفت‌وگوی عمومی زنده و نمایش کاربران آنلاین
+- ذخیره پیام‌ها و نشست‌ها در PostgreSQL
+- محدودیت نرم یک حساب برای هر شناسه مرورگر
 
-## Important limits
-- Starter public chat; not a fully moderated production community.
-- Browser-generated device ID is only a best-effort limit; clearing browser data or changing browser/device bypasses it.
-- Passwords are hashed with bcrypt; sessions and messages are stored in PostgreSQL.
-- Add owner/admin controls, reporting, blocking, moderation, backups, and abuse protection before inviting a large public audience.
+## محدودیت مهم
+شناسه مرورگر معادل احراز هویت سخت‌افزاری نیست. پاک‌کردن داده‌های مرورگر یا استفاده از مرورگر/دستگاه دیگر می‌تواند محدودیت را دور بزند.
+
+## انتشار
+مخزن را در Render از بخش New + سپس Blueprint انتخاب کنید. فایل render.yaml سرویس Node و پایگاه داده PostgreSQL را تعریف می‌کند. تنظیمات و هزینه/محدودیت طرح رایگان را بررسی کنید و سپس Apply را بزنید. پس از Deploy موفق، آدرس عمومی سرویس در Render نمایش داده می‌شود.
+
+## اجرای محلی
+Node.js 20+ و PostgreSQL لازم است. متغیرهای DATABASE_URL و SESSION_SECRET را تنظیم کنید و سپس:
+```bash
+npm install
+npm start
+```
+
+## پیش از استفاده عمومی گسترده
+پنل مدیریت مالک، گزارش و مسدودسازی کاربران، حذف پیام، قوانین و حریم خصوصی و آزمون بار هنوز به این نسخه اضافه نشده‌اند. نسخه فعلی را ابتدا با چند حساب آزمایش کنید.
